@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthLink } from "@/components/AuthLink";
+
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 
@@ -62,7 +64,7 @@ export function CourseComments({ itemId }: { itemId: string }) {
         </form>
       ) : !user ? (
         <p className="mt-4 rounded-2xl border border-dashed border-line bg-surface-2/60 px-5 py-4 text-sm text-muted">
-          Сэтгэгдэл бичихийн тулд эхлээд <a href="/login" className="font-semibold text-primary-700 hover:underline">нэвтэрнэ үү</a>.
+          Сэтгэгдэл бичихийн тулд эхлээд <AuthLink to="login" className="font-semibold text-primary-700 hover:underline">нэвтэрнэ үү</AuthLink>.
         </p>
       ) : null}
 

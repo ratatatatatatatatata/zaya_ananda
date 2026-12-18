@@ -11,6 +11,13 @@ import styles from "@/components/about/PremiumAbout.module.css";
 import type { L } from "@/lib/types";
 
 const localeText = (v: string | L) => typeof v === "string" ? v : <Tr v={v} />;
+/** Хуучин rich-text (HTML) хэлбэрээр хадгалагдсан бичвэрийг энгийн догол мөр болгоно — `<p>` таг дэлгэцэнд гарахгүй. */
+const plainText = (v: string) => /<[a-z][\s\S]*>/i.test(v)
+  ? v.replace(/<br\s*\/?>(?!\n)/gi, "\n").replace(/<\/(p|div|li|h[1-6])>/gi, "\n").replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/\n{3,}/g, "\n\n").trim()
+  : v;
+const paragraphs = (v: string) => <span className="whitespace-pre-line">{plainText(v)}</span>;
 export const metadata = { title: "Бидний тухай", description: "Zaya’s Ananda — өөрийгөө таних, суралцах, дотоод тэнцвэрээ олох аялалд хамтдаа.", alternates: { canonical: "/about" } };
 export const dynamic = "force-dynamic";
 
@@ -26,9 +33,9 @@ export default async function AboutPage() {
   const programs = settings.aboutProgramMilestones?.length ? settings.aboutProgramMilestones : programSteps;
   return <PremiumAbout
     logo="/brand/zaya-ananda-logo-clean.png"
-    intro={settings.aboutBody || <Tr v={siteConfig.description} />}
-    mission={settings.aboutMission || <Tr v={aboutContent.mission} />}
-    storyIntro={settings.aboutStory || <Tr v={aboutContent.story} />}
+    intro={settings.aboutBody ? paragraphs(settings.aboutBody) : <Tr v={siteConfig.description} />}
+    mission={settings.aboutMission ? paragraphs(settings.aboutMission) : <Tr v={aboutContent.mission} />}
+    storyIntro={settings.aboutStory ? paragraphs(settings.aboutStory) : <Tr v={aboutContent.story} />}
     story={story.map(m => ({ year:m.year, text:localeText(m.text) }))}
     sample={!settings.aboutMilestones?.length}
     members={members.length ? members.map(m => ({ name:m.name, image:m.image, role:m.role, info:m.info, focus:m.focus })) : sampleTeam}

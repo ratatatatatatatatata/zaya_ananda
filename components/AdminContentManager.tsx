@@ -56,7 +56,8 @@ type LessonRow = { title: string; path: string; url?: string; quality: string; s
 
 const MAX_IMAGES = 3;
 
-export function AdminContentManager({ kind, fixedCategory }: { kind: CmsItem["kind"]; fixedCategory?: string }) {
+/** `autoNew` — админы "Шуурхай үйлдэл"-ээс ирвэл нэмэх формыг шууд нээнэ. */
+export function AdminContentManager({ kind, fixedCategory, autoNew = false }: { kind: CmsItem["kind"]; fixedCategory?: string; autoNew?: boolean }) {
   const { uploadImage, isUploading, hasPendingUploads } = useImageUpload();
   const MOODS = useMoods();
   const [items, setItems] = useState<CmsItem[]>([]);
@@ -152,6 +153,8 @@ export function AdminContentManager({ kind, fixedCategory }: { kind: CmsItem["ki
     setBookingDays(DEFAULT_BOOKING_DAYS); setBookingStart(String(DEFAULT_START_HOUR)); setBookingEnd(String(DEFAULT_END_HOUR));
     setLangTab("mn"); setEditingId(null); setErr(""); setOpen(true);
   }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (autoNew) startNew(); }, [autoNew]);
   function startEdit(it: CmsItem) {
     setSelectedTeachers(itemTeachers(it, teachers).map(teacherDraft));
     setForm({

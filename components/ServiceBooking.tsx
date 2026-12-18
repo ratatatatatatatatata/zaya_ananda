@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthLink } from "@/components/AuthLink";
+
 import { useEffect, useMemo, useState } from "react";
 import { TeacherChoice } from "./TeacherChoice";
 import type { TeacherPreset } from "@/lib/types";
@@ -111,8 +113,8 @@ export function ServiceBooking({
         <p className="mt-3 font-display text-lg font-semibold text-ink">Цаг захиалахын тулд нэвтэрнэ үү</p>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">Захиалгаа хадгалж, төлөв өөрчлөгдөх бүрд мэдэгдэл авахын тулд эхлээд бүртгэлдээ нэвтэрнэ үү.</p>
         <div className="mt-5 flex justify-center gap-2">
-          <Link href="/login" className="btn btn-primary btn-sm">Нэвтрэх</Link>
-          <Link href="/register" className="btn btn-outline btn-sm">Бүртгүүлэх</Link>
+          <AuthLink to="login" className="btn btn-primary btn-sm">Нэвтрэх</AuthLink>
+          <AuthLink to="register" className="btn btn-outline btn-sm">Бүртгүүлэх</AuthLink>
         </div>
       </div>
     );

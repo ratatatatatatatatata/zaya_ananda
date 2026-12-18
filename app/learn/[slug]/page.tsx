@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthLink } from "@/components/AuthLink";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { courses, courseLessons } from "@/data/content";
@@ -107,7 +109,7 @@ export default function LearnPage({ params }: { params: { slug: string } }) {
           <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-primary-50 text-3xl">🔐</div>
           <h1 className="mt-6 font-display text-2xl font-semibold text-ink">{t("account.loginRequired")}</h1>
           <p className="mt-3 text-muted">{t("learn.lockedSub")}</p>
-          <Link href="/login" className="btn btn-primary btn-md mt-6">{t("auth.login")}</Link>
+          <AuthLink to="login" className="btn btn-primary btn-md mt-6">{t("auth.login")}</AuthLink>
         </div>
       </div></div>
     );
