@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthLink } from "@/components/AuthLink";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -84,7 +86,7 @@ export function PurchaseBox({ id, price, teachers = [] }: { id: string; title: s
                 </div>
               )}
               <button onClick={() => { if (teachers.length > 1 && !selectedTeacher) { setErr("Багшаа сонгоно уу."); return; } user ? setStep("choose") : setErr("Эхлээд нэвтэрнэ үү."); }} className="btn btn-primary btn-lg w-full">Худалдаж авах</button>
-              {!user && <p className="mt-3 text-center text-sm text-muted">Худалдан авахын тулд <Link href="/login" className="font-semibold text-primary-700 hover:underline">нэвтэрнэ</Link> үү.</p>}
+              {!user && <p className="mt-3 text-center text-sm text-muted">Худалдан авахын тулд <AuthLink to="login" className="font-semibold text-primary-700 hover:underline">нэвтэрнэ</AuthLink> үү.</p>}
               {err && <p className="mt-3 rounded-xl bg-rose-50 px-4 py-2 text-center text-sm text-rose-600">{err}</p>}
             </>
           )}

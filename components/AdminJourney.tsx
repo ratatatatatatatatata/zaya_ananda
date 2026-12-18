@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { JourneyBooking, JourneyReview, Order, ServiceBooking } from "@/lib/types";
 import type { CmsItem } from "@/lib/types";
 import { slotsOf } from "@/lib/booking-slots";
@@ -19,7 +19,9 @@ const STATUS_CLASS: Record<JourneyBooking["status"], string> = {
 };
 
 /** Аяллын захиалга ба сэтгэгдлийн удирдлага. */
-export function AdminJourney({ courseOrders = [], productOrders = [], onOrderStatus, onDeleteOrder }: {
+export function AdminJourney({ courseOrders = [], productOrders = [], onOrderStatus, onDeleteOrder, mode }: {
+  /** "orders" — зөвхөн захиалга/цаг; "reviews" — зөвхөн сэтгэгдэл. Хоосон бол бүгд. */
+  mode?: "orders" | "reviews";
   courseOrders?: Order[];
   productOrders?: Order[];
   onOrderStatus?: (id: string, status: string, days?: string) => void;
@@ -28,19 +30,34 @@ export function AdminJourney({ courseOrders = [], productOrders = [], onOrderSta
   const [bookings, setBookings] = useState<JourneyBooking[]>([]);
   const [reviews, setReviews] = useState<JourneyReview[]>([]);
   const [services, setServices] = useState<ServiceBooking[]>([]);
-  const [tab, setTab] = useState<"bookings" | "services" | "courses" | "products" | "reviews">("bookings");
+  const [tab, setTab] = useState<"bookings" | "services" | "courses" | "products" | "reviews">(mode === "reviews" ? "reviews" : "bookings");
   const [reviewFilter, setReviewFilter] = useState<"all" | "journey" | "home" | "course">("all");
   const [err, setErr] = useState("");
   const [serviceItems, setServiceItems] = useState<CmsItem[]>([]);
   const [manual, setManual] = useState({ itemId: "", date: "", time: "", name: "", phone: "", note: "" });
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(() => {
     fetch("/api/admin/journey", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { bookings: [], reviews: [], services: [] }))
       .then((d) => { setBookings(d.bookings || []); setReviews(d.reviews || []); setServices(d.services || []); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  // Анх нээхэд хамгийн түрүүнд анхаарах (хүлээгдэж буй) дэд табыг автоматаар сонгоно
+  const picked = useRef(false);
+  useEffect(() => {
+    if (!loaded || picked.current || mode === "reviews") return;
+    picked.current = true;
+    const pending = (xs: { status: string }[]) => xs.some((x) => x.status === "pending");
+    const order: ["bookings" | "services" | "courses" | "products", { status: string }[]][] = [
+      ["courses", courseOrders], ["products", productOrders], ["services", services], ["bookings", bookings],
+    ];
+    const next = order.find(([, xs]) => pending(xs)) ?? order.find(([, xs]) => xs.length > 0);
+    if (next) setTab(next[0]);
+  }, [loaded, mode, courseOrders, productOrders, services, bookings]);
   useEffect(() => {
     fetch("/api/admin/content", { cache: "no-store" }).then((r) => r.json())
       .then((d) => setServiceItems((d.items || []).filter((i: CmsItem) => i.kind === "service"))).catch(() => {});
@@ -80,14 +97,14 @@ export function AdminJourney({ courseOrders = [], productOrders = [], onOrderSta
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2">
-        {([["bookings", "Аяллын захиалга"], ["services", "Заслын цаг"], ["courses", "Сургалтын захиалга"], ["products", "Бүтээгдэхүүний захиалга"], ["reviews", "Аяллын сэтгэгдэл"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)}
+      {mode !== "reviews" && <div className="flex flex-wrap gap-2">
+        {([["bookings", "Аяллын захиалга"], ["services", "Заслын цаг"], ["courses", "Сургалтын захиалга"], ["products", "Бүтээгдэхүүн, бусад"], ["reviews", "Сэтгэгдэл"]] as const).filter(([k]) => !(mode === "orders" && k === "reviews")).map(([k, l]) => (
+          <button key={k} onClick={() => { picked.current = true; setTab(k); }}
             className={"rounded-full px-5 py-2 text-sm font-semibold transition " + (tab === k ? "bg-primary-grad text-white shadow-soft" : "border border-line bg-surface-1 text-ink/70 hover:border-primary-300")}>
             {l} ({k === "bookings" ? bookings.length : k === "services" ? services.length : k === "courses" ? courseOrders.length : k === "products" ? productOrders.length : reviews.length})
           </button>
         ))}
-      </div>
+      </div>}
 
       {err && <p className="rounded-xl bg-rose-50 px-4 py-2 text-sm text-rose-600">{err}</p>}
 

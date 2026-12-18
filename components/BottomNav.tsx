@@ -18,7 +18,8 @@ export function BottomNav() {
   const pathname = usePathname();
   const { t } = useI18n();
   const active = (h: string) => (h === "/" ? pathname === "/" : pathname.startsWith(h));
-  if (pathname === "/about") return null;
+  // Админ самбар өөрийн цэстэй — доод цэс контентыг халхлахгүй
+  if (pathname === "/about" || pathname.startsWith("/admin")) return null;
   return (
     <nav className="mobile-dock fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory/95 backdrop-blur-xl lg:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div className="mx-auto grid max-w-md grid-cols-5">

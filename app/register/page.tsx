@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { readNextParam, withNext } from "@/lib/return-to";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -18,6 +20,9 @@ export default function RegisterPage() {
   const { t, tr } = useI18n();
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
+  // Нэвтэрсний дараа буцах хуудас (жишээ нь цаг захиалах гэж байсан үйлчилгээ)
+  const [nextParam, setNextParam] = useState<string | null>(null);
+  useEffect(() => { setNextParam(new URLSearchParams(window.location.search).get("next")); }, []);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -35,7 +40,7 @@ export default function RegisterPage() {
     setError("");
     try {
       await register(form);
-      router.push("/account");
+      router.push(readNextParam());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
       setLoading(false);
@@ -47,7 +52,7 @@ export default function RegisterPage() {
     setError("");
     try {
       await social("facebook");
-      router.push("/account");
+      router.push(readNextParam());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
       setLoading(false);
@@ -58,7 +63,7 @@ export default function RegisterPage() {
     <AuthShell
       title={t("auth.registerTitle")}
       subtitle={t("auth.registerSub")}
-      footer={<>{t("auth.haveAccount")} <Link href="/login" className="font-semibold text-accent-300 hover:underline">{t("auth.login")}</Link></>}
+      footer={<>{t("auth.haveAccount")} <Link href={withNext("/login", nextParam)} className="font-semibold text-accent-300 hover:underline">{t("auth.login")}</Link></>}
     >
       <form onSubmit={onSubmit}>
         <button type="button" onClick={onFacebook} disabled={loading} className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#1567D3] px-5 py-3.5 text-[1.05rem] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"><span className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-bold text-[#1877F2]">f</span>{tr(FB_LABEL)}</button>

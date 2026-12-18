@@ -13,7 +13,7 @@ const CLOSE = Lx("Хаах", "Close", "닫기", "閉じる", "关闭");
 const GO = Lx("Дэлгэрэнгүй", "Learn more", "자세히 보기", "詳しく見る", "了解详情");
 
 const KEY = "za_promo_seen";
-const DELAY_MS = 1200;
+const DELAY_MS = 2500;
 
 /** Аль сурталчилгааг үзсэнийг санана — нэг хүнд нэг л удаа гарна. */
 function readSeen(): string[] {
@@ -36,8 +36,9 @@ export function PromoModal() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // Админ болон төлбөрийн хуудсанд саад болохгүй
-    if (pathname.startsWith("/admin") || pathname.startsWith("/checkout")) return;
+    // Зөвхөн нүүр хуудсанд гарна — зочин тодорхой үйлчилгээ, бараа, төлбөр рүү
+    // шууд орж ирэхэд нь саад болохгүй (сурталчилгаа бусад хуудсанд баннераар харагддаг).
+    if (pathname !== "/") return;
 
     let alive = true;
     fetch("/api/content?kinds=promo", { cache: "no-store" })
@@ -121,13 +122,20 @@ export function PromoModal() {
                   <p className="font-display text-2xl font-semibold text-white sm:text-3xl">{mainTitle}</p>
                 </div>
               )}
-              {main.image && (mainTitle || mainSummary) && (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-5 sm:p-7">
-                  {mainTitle && <p className="font-display text-xl font-semibold text-white sm:text-2xl">{mainTitle}</p>}
-                  {mainSummary && <p className="mt-1 max-w-xl text-sm text-white/90">{mainSummary}</p>}
+              {main.image && (mainTitle || mainSummary || main.link) && (
+                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 bg-gradient-to-t from-black/80 via-black/50 to-transparent p-5 pt-12 sm:flex-row sm:items-end sm:justify-between sm:p-7 sm:pt-16">
+                  <div className="min-w-0">
+                    {mainTitle && <p className="font-display text-xl font-semibold text-white sm:text-2xl">{mainTitle}</p>}
+                    {mainSummary && <p className="mt-1 line-clamp-3 max-w-xl text-sm text-white/90">{mainSummary}</p>}
+                  </div>
+                  {main.link && (
+                    <span className="self-start whitespace-nowrap rounded-full bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg sm:self-auto">
+                      {tr(GO)}
+                    </span>
+                  )}
                 </div>
               )}
-              {main.link && (
+              {!main.image && main.link && (
                 <span className="absolute bottom-5 right-5 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg sm:bottom-7 sm:right-7">
                   {tr(GO)}
                 </span>

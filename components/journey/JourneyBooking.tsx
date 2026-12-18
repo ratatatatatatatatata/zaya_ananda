@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthLink } from "@/components/AuthLink";
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./JourneyBooking.module.css";
@@ -96,8 +98,8 @@ function BookingForm({ slug, journeyName, prepay: prepayPerPerson = 0 }: Booking
         <p className="mt-4 font-display text-xl font-semibold text-ink">Аялалд бүртгүүлэхийн тулд нэвтэрнэ үү</p>
         <p className="mt-2 leading-relaxed text-muted">Захиалгаа хадгалж, төлөв өөрчлөгдөх бүрд мэдэгдэл авахын тулд эхлээд бүртгэлдээ нэвтэрнэ үү.</p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/login" className="btn btn-primary btn-md">Нэвтрэх</Link>
-          <Link href="/register" className="btn btn-outline btn-md">Бүртгүүлэх</Link>
+          <AuthLink to="login" className="btn btn-primary btn-md">Нэвтрэх</AuthLink>
+          <AuthLink to="register" className="btn btn-outline btn-md">Бүртгүүлэх</AuthLink>
         </div>
       </div>
     );
